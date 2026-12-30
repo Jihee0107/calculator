@@ -548,7 +548,7 @@ const MATS = [
   { k: '140', size: '140×100', mm: '1400×1000' }
 ];
 /* 기본 단가 (원) — 단가 설정에서 바꾸면 그 값이 저장돼서 계속 쓰임 */
-const DEFAULT_PRICE = { '70': 36000, '80': 50000, '100': 82000, '120': 123000, '120x68': 78000, '140': 118000 };
+const DEFAULT_PRICE = { '70': 36000, '80': 50000, '100': 82000, '120': 118000,'120x68': 78000, '140': 118000 };
 
 /* 매트사 — 공급자 정보 + 제품명 (제품명은 명세서·견적서에만)
    corp: 사업자등록증 상호 — 견적서·계약서에서 매트사 이름 대신 고를 수 있음 */
@@ -626,6 +626,14 @@ if (toN(PRICE['140']) === 123456) PRICE['140'] = DEFAULT_PRICE['140']; // 예전
 if (!S.date || S.dateDay !== todayISO()) { S.date = todayISO(); S.dateDay = todayISO(); }
 const saveState = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
 const savePrice = () => { try { localStorage.setItem(PRICE_STORE, JSON.stringify(PRICE)); } catch (e) {} };
+// 2026-12-30 120×120 기본 단가 123,000 → 118,000원. 예전 값이 저장돼 있던 폰은 처음 한 번만 새 단가로 바꿈
+// (그 뒤에 단가 설정에서 직접 123,000원으로 고치면 그대로 둠)
+try {
+  if (!localStorage.getItem(PRICE_STORE + '-120')) {
+    if (toN(PRICE['120']) === 123000) { PRICE['120'] = DEFAULT_PRICE['120']; savePrice(); }
+    localStorage.setItem(PRICE_STORE + '-120', '1');
+  }
+} catch (e) {}
 // 브라우저가 저장한 내용을 함부로 지우지 않게 요청 (되는 곳만)
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 const priceOf = k => toN(PRICE[k]);
